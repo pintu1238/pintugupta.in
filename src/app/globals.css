@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
 
 :root {
-  --content-max: 1280px; --gutter: 24px; --section-space: 80px; --hero-pad-top: 12px; --hero-space: 64px;
+  --content-max: 1280px; --gutter: 24px; --section-space: 80px; --section-gap: 80px; --hero-pad-top: 12px; --hero-space: 64px;
   --role-size: 72px; --headline-size: 48px; --scene-size: 480px; --portrait-size: 280px;
   --heading-size: 48px; --card-padding: 32px;
   --bg: #000000; --bg-elevated: #0a0a0a;
@@ -55,11 +55,11 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'DM Sans', sans-serif; }
 .siteShell { overflow: clip; }
 .readingProgress { position: fixed; left: 0; top: 0; z-index: 100; width: 100%; height: 3px; background: linear-gradient(90deg, var(--lime), var(--cyan)); transform-origin: left; transform: scaleX(0); animation: reading linear; animation-timeline: scroll(root); }
 @keyframes reading { to { transform: scaleX(1); } }
-.section { width: 100%; max-width: var(--content-max); margin: 0 auto; padding: var(--section-space) var(--gutter); scroll-margin-top: 82px; }
-#experience, #about { padding-top: calc(var(--section-space) + 32px); padding-bottom: calc(var(--section-space) + 32px); }
+.section { width: 100%; max-width: var(--content-max); margin: 0 auto; padding-block: calc(var(--section-gap) / 2); padding-inline: var(--gutter); scroll-margin-top: 82px; }
 .card { border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); backdrop-filter: blur(16px); }
 .eyebrow { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border: 1px solid color-mix(in srgb, var(--lime) 30%, transparent); border-radius: 99px; background: color-mix(in srgb, var(--lime) 10%, transparent); color: var(--lime); font: 400 10.88px/16.32px 'DM Mono', monospace; letter-spacing: .2em; text-transform: uppercase; }
 .eyebrowDot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+.sectionHeading > .eyebrow, .skillHeading > .eyebrow { margin-bottom: 28px; }
 .sectionHeading { position: relative; display: flex; flex-direction: column; align-items: center; gap: 20px; margin: 0 auto 64px; text-align: center; }
 .sectionHeading::before { content: ''; position: absolute; width: 320px; height: 176px; border-radius: 50%; background: color-mix(in srgb, var(--lime) 9%, transparent); filter: blur(90px); pointer-events: none; }
 .headingGhost { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: .04; font: 800 96px/1 'Space Grotesk', sans-serif; letter-spacing: -.05em; white-space: nowrap; pointer-events: none; }
@@ -90,7 +90,7 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'DM Sans', sans-serif; }
 .brandMark { display: inline-flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; }
 .brandIcon { color: var(--lime); }
 .navBrand { display: none; }
-.hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 40px; padding-top: calc(var(--hero-pad-top) + 25px); padding-bottom: var(--hero-space); }
+.hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 40px; padding-top: calc(var(--hero-pad-top) + 25px); padding-bottom: calc(var(--section-gap) / 2); }
 .heroCopy { position: relative; z-index: 2; min-width: 0; }
 .heroGreeting { margin: 0 0 8px; color: var(--lime); font-size: 20px; font-weight: 600; line-height: 28px; }
 .hero h1 { display: grid; margin: 0 0 12px; font-size: var(--role-size); font-weight: 800; line-height: 1.1; letter-spacing: -.03em; overflow-wrap: anywhere; }
@@ -219,7 +219,7 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'DM Sans', sans-serif; }
 .achievementBody h3 { margin: 0 0 4px; font-size: 18px; line-height: 28px; }
 .achievementBody strong { display: inline-block; font-size: 18px; font-weight: 700; }
 .achievementBody p { margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 1.625; }
-.skillsSection { padding-top: 16px; padding-bottom: 80px; max-width: none; }
+.skillsSection { max-width: none; }
 .skillHeading { display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; margin-bottom: 40px; }
 .skillHeading h2 { margin: 0; font-size: 36px; line-height: 1.2; }
 .skillsWindow { overflow: hidden; margin: 0 calc(-1 * var(--gutter)); padding: 24px 0; mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent); }
@@ -533,7 +533,6 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'DM Sans', sans-serif; }
   .heroHeadline { max-width: 600px; margin-inline: auto; }
   .heroVisual { width: 100%; }
   .heroGreeting { font-size: 18px; }
-  #experience, #about { padding-block: var(--section-space); }
 }
 @media (width < 768px) {
   .navMenuButton { display: grid; }
@@ -594,6 +593,7 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'DM Sans', sans-serif; }
     background: var(--lime);
   }
   .sectionHeading { gap: 16px; margin-bottom: 48px; }
+  .sectionHeading > .eyebrow, .skillHeading > .eyebrow { margin-bottom: 22px; }
   .sectionHeading p { font-size: 16px; line-height: 1.6; }
   .skillHeading { gap: 16px; }
   .headingGhost { font-size: 60px; }
@@ -624,7 +624,6 @@ h1, h2, h3, h4 { font-family: 'Space Grotesk', 'DM Sans', sans-serif; }
   .profileHeading h3 { font-size: 28px; }
   .achievementGrid { gap: 24px; }
   .achievementGrid > div { width: 100%; max-width: 448px; }
-  .skillsSection { padding-top: 16px; }
   .skillHeading h2 { font-size: 28px; line-height: 36px; }
   .skillPill { padding: 10px 16px; }
   .contactFormCard { padding: 24px; }

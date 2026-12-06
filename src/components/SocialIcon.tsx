@@ -36,7 +36,8 @@ const icons = {
 export type SocialBrand = keyof typeof icons;
 
 export default function SocialIcon({ brand }: { brand: SocialBrand }) {
-  const { paths, viewBox = '0 0 24 24', scale = 1 } = icons[brand];
+  const icon: IconDef = icons[brand];
+  const { paths, viewBox = '0 0 24 24', scale = 1 } = icon;
   const shapes = paths.map((path) => <path key={path.slice(0, 24)} d={path} />);
 
   return (
