@@ -1,6 +1,7 @@
 import { access, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadPortfolioContentFromBlob, savePortfolioContentToBlob } from './portfolio-blob-store.js';
 import { loadDefaultPortfolioContent } from './portfolio-default.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -33,16 +34,36 @@ async function saveLivePortfolioContent(content) {
   await writeFile(LIVE_FILE, `${JSON.stringify(content, null, 2)}\n`, 'utf8');
 }
 
-export async function getPortfolioContent(pool) {
+async function loadFromDatabase(pool) {
+  if (!pool) return null;
+
+  await ensurePortfolioSchema(pool);
+  const result = await pool.query('select content from portfolio_site_content where id = $1 limit 1', [ROW_ID]);
+  if (result.rowCount > 0) return result.rows[0].content;
+  return null;
+}
+
+async function saveToDatabase(pool, content) {
+  await ensurePortfolioSchema(pool);
+  await pool.query(
+    `insert into portfolio_site_content (id, content, updated_at)
+     values ($1, $2::jsonb, now())
+     on conflict (id) do update
+     set content = excluded.content,
+         updated_at = now()`,
+    [ROW_ID, JSON.stringify(content)],
+  );
+  return content;
+}
+
+export async function getPortfolioContent(pool, env = process.env) {
+  const blobContent = await loadPortfolioContentFromBlob(env);
+  if (blobContent) return blobContent;
+
   if (pool) {
     try {
-      await ensurePortfolioSchema(pool);
-      const result = await pool.query(
-        'select content from portfolio_site_content where id = $1 limit 1',
-        [ROW_ID],
-      );
-
-      if (result.rowCount > 0) return result.rows[0].content;
+      const databaseContent = await loadFromDatabase(pool);
+      if (databaseContent) return databaseContent;
     } catch (error) {
       console.error(
         'Portfolio database read failed; using saved file or default content.',
@@ -56,18 +77,21 @@ export async function getPortfolioContent(pool) {
   return loadDefaultPortfolioContent();
 }
 
-export async function savePortfolioContent(pool, content) {
+export async function savePortfolioContent(pool, content, env = process.env) {
+  if (env.BLOB_READ_WRITE_TOKEN) {
+    return savePortfolioContentToBlob(content, env);
+  }
+
   if (pool) {
-    await ensurePortfolioSchema(pool);
-    await pool.query(
-      `insert into portfolio_site_content (id, content, updated_at)
-       values ($1, $2::jsonb, now())
-       on conflict (id) do update
-       set content = excluded.content,
-           updated_at = now()`,
-      [ROW_ID, JSON.stringify(content)],
-    );
-    return content;
+    try {
+      return await saveToDatabase(pool, content);
+    } catch (error) {
+      console.error(
+        'Portfolio database save failed.',
+        error instanceof Error ? error.message : 'unknown error',
+      );
+      throw error;
+    }
   }
 
   await saveLivePortfolioContent(content);
