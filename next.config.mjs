@@ -10,6 +10,7 @@ function getAdminRewrites() {
 
 const nextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ['pg'],
   async rewrites() {
     const adminRewrites = getAdminRewrites();
     // Vercel serves the API functions directly; localhost is only for local hosting.
