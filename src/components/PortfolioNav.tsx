@@ -1,23 +1,33 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { BriefcaseBusiness, Download, GraduationCap, Menu, Moon, Sun, X } from 'lucide-react';
-import { useTheme } from './ThemeProvider';
-import { portfolioContent } from '@/data/portfolio';
+import { BriefcaseBusiness, Download, GraduationCap, Menu, X } from 'lucide-react';
+import { usePortfolioContent } from '@/components/PortfolioProvider';
 
+const homeLink = ['Home', '#top'] as const;
 const links = [
   ['Experience / Education', '#experience'],
   ['Projects', '#projects'],
   ['About', '#about'],
   ['Skills', '#skills'],
   ['Contact', '#contact'],
-];
+] as const;
+const sectionLinks = [homeLink, ...links];
 
 export default function PortfolioNav() {
-  const { theme, toggleTheme } = useTheme();
+  const portfolioContent = usePortfolioContent();
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState('');
   const menuToggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const desktopNav = window.matchMedia('(min-width: 768px)');
+    const closeOnDesktop = () => {
+      if (desktopNav.matches) setMenuOpen(false);
+    };
+    desktopNav.addEventListener('change', closeOnDesktop);
+    return () => desktopNav.removeEventListener('change', closeOnDesktop);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -34,7 +44,7 @@ export default function PortfolioNav() {
   useEffect(() => {
     const update = () => {
       let next = '';
-      for (const [, href] of links) {
+      for (const [, href] of sectionLinks) {
         const section = document.querySelector(href);
         if (section && section.getBoundingClientRect().top <= 180) next = href;
       }
@@ -49,12 +59,13 @@ export default function PortfolioNav() {
     <header className="siteNavWrap">
       <nav className="siteNav" aria-label="Main navigation">
         <div className="navStart">
-          <button className="iconButton themeToggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
-            {theme === 'dark' ? <Moon size={18} /> : <Sun size={18} />}
-          </button>
-          <a className="brandMark navBrand" href="#top" aria-label="Back to top">
-          <span className="brandIcon">&lt;/&gt;</span>
-          <span>{portfolioContent.identity.shortName}</span>
+          <a
+            href={homeLink[1]}
+            className={`navHome${active === homeLink[1] ? ' navActive' : ''}`}
+            aria-current={active === homeLink[1] ? 'location' : undefined}
+            onClick={() => setMenuOpen(false)}
+          >
+            {homeLink[0]}
           </a>
         </div>
         <div className="navLinks">
@@ -70,8 +81,11 @@ export default function PortfolioNav() {
         </div>
       </nav>
       <nav id="mobile-navigation" className={`mobileNavigation ${menuOpen ? 'mobileNavigationOpen' : ''}`} aria-label="Mobile navigation">
-        {links.map(([label, href]) => <a href={href} key={href} className={active === href ? 'navActive' : ''} aria-current={active === href ? 'location' : undefined} onClick={() => setMenuOpen(false)}>{label}</a>)}
-        <a className="navResume" href={portfolioContent.identity.resume} download="Pintu_Kumar_Resume.pdf" onClick={() => setMenuOpen(false)}>Resume <Download size={15} /></a>
+        {sectionLinks.map(([label, href]) => <a href={href} key={href} className={active === href ? 'navActive' : ''} aria-current={active === href ? 'location' : undefined} onClick={() => setMenuOpen(false)}>{href === '#experience' ? 'Experience / Education' : label}</a>)}
+        <a className="navResume mobileNavResume" href={portfolioContent.identity.resume} download="Pintu_Kumar_Resume.pdf" onClick={() => setMenuOpen(false)}>
+          <span>Resume</span>
+          <Download size={15} aria-hidden />
+        </a>
       </nav>
     </header>
   );

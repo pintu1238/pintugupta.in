@@ -2,7 +2,8 @@
 
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { BriefcaseBusiness, CalendarDays, ChevronDown, Gem, GraduationCap, MapPin } from 'lucide-react';
-import { portfolioContent, TimelineItem } from '@/data/portfolio';
+import { usePortfolioContent } from '@/components/PortfolioProvider';
+import type { TimelineItem } from '@/data/portfolio';
 import SectionHeading from './SectionHeading';
 import ScrollReveal from './ScrollReveal';
 
@@ -10,6 +11,7 @@ type Tab = 'experience' | 'education';
 const tabs: Tab[] = ['experience', 'education'];
 
 export default function ExperienceSection() {
+  const portfolioContent = usePortfolioContent();
   const id = useId();
   const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ experience: null, education: null });
   const [tab, setTab] = useState<Tab>('experience');

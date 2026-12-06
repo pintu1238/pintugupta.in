@@ -10,16 +10,23 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 
-const migrationPath = path.join(process.cwd(), 'server', 'migrations', '001_create_contact_messages.sql');
-const sql = await fs.readFile(migrationPath, 'utf8');
+const migrationsDir = path.join(process.cwd(), 'server', 'migrations');
+const files = (await fs.readdir(migrationsDir))
+  .filter((file) => file.endsWith('.sql'))
+  .sort();
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false },
 });
 
 try {
-  await pool.query(sql);
-  console.log('Database migration complete.');
+  for (const file of files) {
+    const sql = await fs.readFile(path.join(migrationsDir, file), 'utf8');
+    await pool.query(sql);
+    console.log(`Applied ${file}`);
+  }
+  console.log('Database migrations complete.');
 } finally {
   await pool.end();
 }

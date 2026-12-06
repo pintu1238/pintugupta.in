@@ -1,11 +1,14 @@
+'use client';
+
 import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
-import { portfolioContent, type Achievement } from '@/data/portfolio';
+import { usePortfolioContent } from '@/components/PortfolioProvider';
+import type { Achievement } from '@/data/portfolio';
 import SectionHeading from './SectionHeading';
 import ScrollReveal from './ScrollReveal';
 
 export default function AchievementsSection() {
-  const achievements: Achievement[] = portfolioContent.achievements;
+  const achievements: Achievement[] = usePortfolioContent().achievements;
 
   return (
     <section className="section" id="achievements">

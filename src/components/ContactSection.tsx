@@ -2,7 +2,7 @@
 
 import { Check, Copy, Mail, MapPin, MessageSquare, Phone, Send, User } from 'lucide-react';
 import { FormEvent, useState } from 'react';
-import { portfolioContent } from '@/data/portfolio';
+import { usePortfolioContent } from '@/components/PortfolioProvider';
 import { submitContact } from '@/lib/contact';
 import SectionHeading from './SectionHeading';
 import ScrollReveal from './ScrollReveal';
@@ -12,7 +12,7 @@ type FormState = { name: string; email: string; subject: string; message: string
 const initialForm: FormState = { name: '', email: '', subject: '', message: '' };
 
 export default function ContactSection() {
-  const { identity } = portfolioContent;
+  const { identity } = usePortfolioContent();
   const [form, setForm] = useState(initialForm);
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [statusMessage, setStatusMessage] = useState('');
@@ -45,11 +45,13 @@ export default function ContactSection() {
     }
   };
 
+  const whatsappDigits = identity.phone.replace(/\D/g, '');
+  const whatsappHref = `https://wa.me/${whatsappDigits.startsWith('91') ? whatsappDigits : `91${whatsappDigits}`}`;
   const socials: { label: SocialBrand; href: string }[] = [
-    { label: 'GitHub', href: identity.github },
     { label: 'LinkedIn', href: identity.linkedin },
-    { label: 'YouTube', href: identity.youtube },
-    { label: 'LeetCode', href: identity.leetcode },
+    { label: 'WhatsApp', href: whatsappHref },
+    { label: 'GitHub', href: identity.github },
+    { label: 'Twitter', href: identity.twitter ?? 'https://x.com/PintuKu10887227' },
   ];
 
   return (
@@ -66,9 +68,15 @@ export default function ContactSection() {
               </button>
             </ScrollReveal>
           ))}
-          <ScrollReveal delay={140}><a className="contactCard card" href="https://www.google.com/maps/search/?api=1&query=Ludhiana%2C%20Punjab%2C%20India" target="_blank" rel="noreferrer"><span className="contactIcon"><MapPin size={24} /></span><span><small>Location</small><strong>{identity.location}</strong></span></a></ScrollReveal>
+          <ScrollReveal delay={140}>
+            <a className="contactCard card" href={whatsappHref} target="_blank" rel="noreferrer">
+              <span className="contactIcon"><SocialIcon brand="WhatsApp" /></span>
+              <span><small>WhatsApp</small><strong>{identity.phone}</strong></span>
+            </a>
+          </ScrollReveal>
+          <ScrollReveal delay={210}><a className="contactCard card" href="https://www.google.com/maps/search/?api=1&query=Ludhiana%2C%20Punjab%2C%20India" target="_blank" rel="noreferrer"><span className="contactIcon"><MapPin size={24} /></span><span><small>Location</small><strong>{identity.location}</strong></span></a></ScrollReveal>
           {copied === 'unavailable' && <p className="formStatus" role="status">Copy is unavailable. You can use the email link below.</p>}
-          <ScrollReveal className="socialCard card" delay={210}>
+          <ScrollReveal className="socialCard card" delay={280}>
             <h3>Connect With Me</h3>
             <div className="socialLinks">{socials.map(({ label, href }) => <a href={href} key={label} target="_blank" rel="noreferrer" aria-label={label} title={label}><SocialIcon brand={label} /></a>)}</div>
             <p>Follow me for updates and connect professionally.</p>
@@ -82,8 +90,15 @@ export default function ContactSection() {
               <label className="iconField"><span className="srOnly">Your email</span><Mail size={18} /><input required name="email" autoComplete="email" type="email" maxLength={254} value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder="Your Email *" /></label>
             </div>
             <label className="iconField"><span className="srOnly">Subject</span><MessageSquare size={18} /><input name="subject" maxLength={200} value={form.subject} onChange={(event) => setForm({ ...form, subject: event.target.value })} placeholder="Subject" /></label>
-            <label><span className="srOnly">Message</span><textarea required name="message" maxLength={4000} rows={5} value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} placeholder="Your Message *" /></label>
-            <button className="button buttonPrimary submitButton" type="submit" disabled={!valid || status === 'sending'}>{status === 'sending' ? 'Sending...' : 'Send Message'} <Send size={20} /></button>
+            <label className="messageField"><span className="srOnly">Message</span><textarea required name="message" maxLength={4000} rows={6} value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} placeholder="Your Message *" /></label>
+            <button
+              className={`button buttonPrimary submitButton${valid && status !== 'sending' ? ' submitButtonReady' : ''}`}
+              type="submit"
+              disabled={!valid || status === 'sending'}
+              aria-disabled={!valid || status === 'sending'}
+            >
+              {status === 'sending' ? 'Sending...' : 'Send Message'} <Send size={20} />
+            </button>
             <p className="formNote">* Required fields. Email will be validated automatically.</p>
             {statusMessage && <p role="status" aria-live="polite" className={`formStatus ${status}`}>{statusMessage}</p>}
           </form>

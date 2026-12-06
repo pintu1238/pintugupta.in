@@ -7,20 +7,26 @@ import AchievementsSection from '@/components/AchievementsSection';
 import SkillsSection from '@/components/SkillsSection';
 import ContactSection from '@/components/ContactSection';
 import Footer from '@/components/Footer';
+import { PortfolioProvider } from '@/components/PortfolioProvider';
+import { getPortfolioContent } from '@/lib/get-portfolio-content';
 
-export default function Home() {
+export default async function Home() {
+  const content = await getPortfolioContent();
+
   return (
-    <main className="siteShell">
-      <div className="readingProgress" aria-hidden="true" />
-      <PortfolioNav />
-      <Hero />
-      <ExperienceSection />
-      <ProjectsSection />
-      <AboutSection />
-      <AchievementsSection />
-      <SkillsSection />
-      <ContactSection />
-      <Footer />
-    </main>
+    <PortfolioProvider content={content}>
+      <main className="siteShell">
+        <div className="readingProgress" aria-hidden="true" />
+        <PortfolioNav />
+        <Hero />
+        <ExperienceSection />
+        <ProjectsSection />
+        <AboutSection />
+        <AchievementsSection />
+        <SkillsSection />
+        <ContactSection />
+        <Footer />
+      </main>
+    </PortfolioProvider>
   );
 }

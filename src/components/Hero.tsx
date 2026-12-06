@@ -3,10 +3,10 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
-import { portfolioContent } from '@/data/portfolio';
+import { usePortfolioContent } from '@/components/PortfolioProvider';
 
 export default function Hero() {
-  const { identity } = portfolioContent;
+  const { identity } = usePortfolioContent();
   const [role, setRole] = useState(identity.roles[0]);
 
   useEffect(() => {
@@ -50,12 +50,12 @@ export default function Hero() {
           <div className="orbit orbitTwo" aria-hidden="true" />
           <div className="orbitParticles" aria-hidden="true"><i /><i /><i /><i /></div>
           <div className="avatarCard">
-            <Image src={identity.profileImage} alt="Pintu Kumar" width={560} height={560} sizes="(min-width: 1920px) 304px, (min-width: 1680px) 292px, (min-width: 1400px) 280px, (min-width: 1300px) 260px, (min-width: 1200px) 246px, (min-width: 768px) 224px, (min-width: 576px) 192px, (min-width: 361px) 160px, (min-width: 321px) 152px, 144px" preload />
+            <Image src={identity.profileImage} alt="Pintu Kumar" width={560} height={560} sizes="(min-width: 5120px) 400px, (min-width: 3840px) 360px, (min-width: 2560px) 336px, (min-width: 1920px) 304px, (min-width: 1680px) 292px, (min-width: 1440px) 280px, (min-width: 1366px) 268px, (min-width: 1280px) 260px, (min-width: 1200px) 246px, (min-width: 1024px) 224px, (min-width: 768px) 224px, (min-width: 576px) 192px, (min-width: 425px) 160px, (min-width: 375px) 156px, (min-width: 321px) 152px, 144px" preload />
           </div>
-          <span className="codeLabel labelTop" aria-hidden="true">&lt;AI/&gt;</span>
-          <span className="codeLabel labelLeft" aria-hidden="true">def()</span>
-          <span className="codeLabel labelBottom" aria-hidden="true">[Data]</span>
-          <span className="codeLabel labelML" aria-hidden="true">{'{ML}'}</span>
+          <span className="codeLabel labelTop" aria-hidden="true">AI</span>
+          <span className="codeLabel labelLeft" aria-hidden="true">Full Stack</span>
+          <span className="codeLabel labelBottom" aria-hidden="true">ML</span>
+          <span className="codeLabel labelML" aria-hidden="true">Backend</span>
         </div>
       </div>
     </section>

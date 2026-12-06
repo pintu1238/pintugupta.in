@@ -3,7 +3,6 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PortfolioNav from './PortfolioNav';
 import SkillsSection from './SkillsSection';
-import { ThemeProvider } from './ThemeProvider';
 
 describe('PortfolioNav navigation', () => {
   let container: HTMLDivElement;
@@ -30,11 +29,11 @@ describe('PortfolioNav navigation', () => {
 
   async function renderNavigation() {
     await act(async () => root.render(
-      <ThemeProvider>
+      <>
         <PortfolioNav />
         <section id="achievements">Certificates</section>
         <SkillsSection />
-      </ThemeProvider>,
+      </>,
     ));
   }
 

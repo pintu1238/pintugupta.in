@@ -1,10 +1,12 @@
+'use client';
+
 import { ArrowRight, Heart, MapPin } from 'lucide-react';
-import { portfolioContent } from '@/data/portfolio';
+import { usePortfolioContent } from '@/components/PortfolioProvider';
 import SectionHeading from './SectionHeading';
 import ScrollReveal from './ScrollReveal';
 
 export default function AboutSection() {
-  const { identity, about } = portfolioContent;
+  const { identity, about } = usePortfolioContent();
 
   return (
     <section className="section" id="about">

@@ -2,11 +2,10 @@
 
 import { ArrowUpRight, ChevronLeft, ChevronRight, CodeXml, CircleCheck, GitBranch as Github } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { portfolioContent, type Project } from '@/data/portfolio';
+import { usePortfolioContent } from '@/components/PortfolioProvider';
+import type { Project } from '@/data/portfolio';
 import SectionHeading from './SectionHeading';
 
-const projects: Project[] = portfolioContent.projects;
-const paddedProjects = [...projects.slice(-3), ...projects, ...projects.slice(0, 3)];
 function subscribeResize(callback: () => void) {
   window.addEventListener('resize', callback);
   return () => window.removeEventListener('resize', callback);
@@ -15,6 +14,9 @@ function subscribeResize(callback: () => void) {
 const readColumns = () => window.matchMedia('(min-width: 1200px)').matches ? 3 : window.matchMedia('(min-width: 768px)').matches ? 2 : 1;
 
 export default function ProjectsSection() {
+  const portfolioContent = usePortfolioContent();
+  const projects: Project[] = portfolioContent.projects;
+  const paddedProjects = [...projects.slice(-3), ...projects, ...projects.slice(0, 3)];
   const [position, setPosition] = useState(3);
   const [animate, setAnimate] = useState(true);
   const [hovered, setHovered] = useState(false);

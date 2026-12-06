@@ -45,13 +45,21 @@ function validMessage() {
 const submit = () => host.querySelector<HTMLButtonElement>('.submitButton')!;
 
 describe('contact social profiles', () => {
+  it('shows a WhatsApp contact card after phone with the same number', () => {
+    const cards = [...host.querySelectorAll<HTMLElement>('.contactDetails .contactCard')];
+    const whatsapp = cards.find((card) => card.querySelector('small')?.textContent === 'WhatsApp');
+    expect(whatsapp?.tagName).toBe('A');
+    expect(whatsapp?.querySelector('strong')?.textContent).toBe('+91 6284929772');
+    expect((whatsapp as HTMLAnchorElement).href).toBe('https://wa.me/916284929772');
+  });
+
   it('links each requested profile once with its own brand logo', () => {
     const links = [...host.querySelectorAll<HTMLAnchorElement>('.socialLinks a')];
     expect(links.map((link) => [link.getAttribute('aria-label'), link.href])).toEqual([
-      ['GitHub', 'https://github.com/pintu1238'],
       ['LinkedIn', 'https://www.linkedin.com/in/pintu-gupta-834254251/'],
-      ['YouTube', 'https://www.youtube.com/@CoderBoyz-g1j'],
-      ['LeetCode', 'https://leetcode.com/u/pintu_kumar5161/'],
+      ['WhatsApp', 'https://wa.me/916284929772'],
+      ['GitHub', 'https://github.com/pintu1238'],
+      ['Twitter', 'https://x.com/PintuKu10887227'],
     ]);
     for (const link of links) {
       expect(link.target).toBe('_blank');
@@ -67,8 +75,10 @@ describe('contact social profiles', () => {
 describe('contact form user actions', () => {
   it('rejects missing, whitespace-only and invalid email fields before sending', () => {
     expect(submit().disabled).toBe(true);
+    expect(submit().classList.contains('submitButtonReady')).toBe(false);
     validMessage();
     expect(submit().disabled).toBe(false);
+    expect(submit().classList.contains('submitButtonReady')).toBe(true);
     fill('email', 'not-an-email');
     expect(submit().disabled).toBe(true);
     fill('email', 'qa@example.com');

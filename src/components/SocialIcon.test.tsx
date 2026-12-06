@@ -20,7 +20,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it.each<SocialBrand>(['GitHub', 'LinkedIn', 'YouTube', 'LeetCode'])('hydrates the %s logo without replacing the server-rendered SVG', async (brand) => {
+it.each<SocialBrand>(['GitHub', 'LinkedIn', 'WhatsApp', 'Twitter'])('hydrates the %s logo without replacing the server-rendered SVG', async (brand) => {
   const onRecoverableError = vi.fn();
   host.innerHTML = renderToString(<SocialIcon brand={brand} />);
   const serverSvg = host.firstElementChild;
