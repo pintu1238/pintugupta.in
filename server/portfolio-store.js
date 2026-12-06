@@ -57,20 +57,20 @@ async function saveToDatabase(pool, content) {
 }
 
 export async function getPortfolioContent(pool, env = process.env) {
-  const blobContent = await loadPortfolioContentFromBlob(env);
-  if (blobContent) return blobContent;
-
   if (pool) {
     try {
       const databaseContent = await loadFromDatabase(pool);
       if (databaseContent) return databaseContent;
     } catch (error) {
       console.error(
-        'Portfolio database read failed; using saved file or default content.',
+        'Portfolio database read failed; trying blob, file, or default content.',
         error instanceof Error ? error.message : 'unknown error',
       );
     }
   }
+
+  const blobContent = await loadPortfolioContentFromBlob(env);
+  if (blobContent) return blobContent;
 
   const live = await loadLivePortfolioContent();
   if (live) return live;
@@ -78,20 +78,23 @@ export async function getPortfolioContent(pool, env = process.env) {
 }
 
 export async function savePortfolioContent(pool, content, env = process.env) {
-  if (env.BLOB_READ_WRITE_TOKEN) {
-    return savePortfolioContentToBlob(content, env);
-  }
-
   if (pool) {
     try {
       return await saveToDatabase(pool, content);
     } catch (error) {
       console.error(
-        'Portfolio database save failed.',
+        'Portfolio database save failed; trying blob or file fallback.',
         error instanceof Error ? error.message : 'unknown error',
       );
+      if (env.BLOB_READ_WRITE_TOKEN) {
+        return savePortfolioContentToBlob(content, env);
+      }
       throw error;
     }
+  }
+
+  if (env.BLOB_READ_WRITE_TOKEN) {
+    return savePortfolioContentToBlob(content, env);
   }
 
   await saveLivePortfolioContent(content);
