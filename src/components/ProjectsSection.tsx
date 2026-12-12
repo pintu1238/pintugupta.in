@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { usePortfolioContent } from '@/components/PortfolioProvider';
 import type { Project } from '@/data/portfolio';
 import { projectDetailBullets, sortProjectsByDisplayOrder } from '@/lib/portfolio';
+import ExpandableChipRow from './ExpandableChipRow';
 import SectionHeading from './SectionHeading';
 
 function subscribeResize(callback: () => void) {
@@ -13,6 +14,8 @@ function subscribeResize(callback: () => void) {
 }
 // Match the CSS queries, including fractional widths at browser zoom levels.
 const readColumns = () => window.matchMedia('(min-width: 1200px)').matches ? 3 : window.matchMedia('(min-width: 768px)').matches ? 2 : 1;
+
+const STACK_PREVIEW_COUNT = 4;
 
 export default function ProjectsSection() {
   const portfolioContent = usePortfolioContent();
@@ -26,7 +29,17 @@ export default function ProjectsSection() {
   const [hovered, setHovered] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
   const [touching, setTouching] = useState(false);
+  const [expandedStacks, setExpandedStacks] = useState<Record<string, true>>({});
   const paused = hovered || focusWithin || touching;
+
+  const toggleProjectStack = (title: string) => {
+    setExpandedStacks((current) => {
+      const next = { ...current };
+      if (next[title]) delete next[title];
+      else next[title] = true;
+      return next;
+    });
+  };
   const columns = useSyncExternalStore(subscribeResize, readColumns, () => 3);
   const touchStart = useRef<number | null>(null);
   const moving = useRef(false);
@@ -93,7 +106,14 @@ export default function ProjectsSection() {
                     <h3>{project.title}</h3>
                     {project.github && <a className="projectStars" href={project.github} target="_blank" rel="noreferrer" aria-label={`${project.title} on GitHub`}><Github size={15} /></a>}
                   </div>
-                  <div className="chipRow">{project.stack.slice(0, 4).map((item) => <span className="chip" key={item}>{item}</span>)}{project.stack.length > 4 && <span className="chip" title={project.stack.slice(4).join(', ')}>+{project.stack.length - 4}</span>}</div>
+                  <ExpandableChipRow
+                    items={project.stack}
+                    previewCount={STACK_PREVIEW_COUNT}
+                    expanded={Boolean(expandedStacks[project.title])}
+                    onToggle={() => toggleProjectStack(project.title)}
+                    moreAriaLabel={`Show all ${project.stack.length} technologies for ${project.title}`}
+                    lessAriaLabel={`Show fewer technologies for ${project.title}`}
+                  />
                   <ul className="projectDetails">
                     {projectDetailBullets(project).map((detail) => (
                       <li key={detail}>{detail}</li>

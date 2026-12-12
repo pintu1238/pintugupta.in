@@ -33,6 +33,20 @@ function resizeTo(width: number) {
 }
 
 describe('responsive project accessibility', () => {
+  it('expands and collapses hidden project stack chips', () => {
+    act(() => { resizeTo(320); root.render(<ProjectsSection />); });
+    const card = host.querySelector('.projectSlide:not([inert])')!;
+    expect(card.querySelectorAll('.chipRow .chip')).toHaveLength(5);
+    const more = card.querySelector<HTMLButtonElement>('.chipButton');
+    expect(more?.textContent).toMatch(/^\+/);
+    act(() => more!.click());
+    expect(card.querySelector('.chipButton')?.textContent).toBe('Show less');
+    expect(card.querySelectorAll('.chipRow .chip')).toHaveLength(8);
+    act(() => card.querySelector<HTMLButtonElement>('.chipButton')!.click());
+    expect(card.querySelector('.chipButton')?.textContent).toMatch(/^\+/);
+    expect(card.querySelectorAll('.chipRow .chip')).toHaveLength(5);
+  });
+
   it('keeps LMS source code available without offering its unavailable live demo', () => {
     act(() => { resizeTo(320); root.render(<ProjectsSection />); });
     act(() => host.querySelector<HTMLButtonElement>('[aria-label="Go to project 16"]')!.click());

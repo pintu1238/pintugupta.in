@@ -1,11 +1,14 @@
 'use client';
 
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { BriefcaseBusiness, CalendarDays, ChevronDown, Gem, GraduationCap, MapPin } from 'lucide-react';
+import { BriefcaseBusiness, CalendarDays, ChevronDown, GraduationCap, MapPin } from 'lucide-react';
 import { usePortfolioContent } from '@/components/PortfolioProvider';
 import { sortTimelineByPeriod } from '@/lib/portfolio';
 import SectionHeading from './SectionHeading';
+import ExpandableChipRow from './ExpandableChipRow';
 import ScrollReveal from './ScrollReveal';
+
+const SKILL_PREVIEW_COUNT = 2;
 
 type Tab = 'experience' | 'education';
 const tabs: Tab[] = ['experience', 'education'];
@@ -16,7 +19,7 @@ export default function ExperienceSection() {
   const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ experience: null, education: null });
   const [tab, setTab] = useState<Tab>('experience');
   const [openItem, setOpenItem] = useState(-1);
-  const [openSkills, setOpenSkills] = useState(-1);
+  const [expandedSkills, setExpandedSkills] = useState<Record<string, true>>({});
   const items = useMemo(() => {
     const source = tab === 'experience' ? portfolioContent.experience : portfolioContent.education;
     return sortTimelineByPeriod(source);
@@ -25,7 +28,22 @@ export default function ExperienceSection() {
   function selectTab(next: Tab) {
     setTab(next);
     setOpenItem(-1);
-    setOpenSkills(-1);
+    setExpandedSkills({});
+  }
+
+  function timelineSkillKey(tabName: Tab, organization: string, title: string) {
+    return `${tabName}:${organization}:${title}`;
+  }
+
+  function toggleTimelineSkills(key: string) {
+    setExpandedSkills((current) => {
+      if (current[key]) {
+        const next = { ...current };
+        delete next[key];
+        return next;
+      }
+      return { [key]: true };
+    });
   }
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, current: Tab) {
@@ -60,8 +78,8 @@ export default function ExperienceSection() {
       <div key={value} className="timeline" role="tabpanel" id={`${id}-${value}-panel`} aria-labelledby={`${id}-${value}-tab`} hidden={tab !== value}>
         {tab === value && items.map((item, index) => {
           const isOpen = index === openItem;
-          const skillsOpen = index === openSkills;
-          const skillsId = `${id}-${value}-${index}-skills`;
+          const skillKey = timelineSkillKey(value, item.organization, item.title);
+          const skillsExpanded = Boolean(expandedSkills[skillKey]);
           return (
             <ScrollReveal key={`${tab}-${item.title}`} delay={index * 70} className="timelineRow">
               <div className="timelineRail"><span className="timelineIcon">{tab === 'experience' ? <BriefcaseBusiness size={18} /> : <GraduationCap size={18} />}</span>{index !== items.length - 1 && <span className="timelineLine" />}</div>
@@ -71,18 +89,18 @@ export default function ExperienceSection() {
                   <ChevronDown size={20} className={isOpen ? 'rotate' : ''} />
                 </button>
                 {isOpen && <div className="timelineDetails"><ul>{item.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></div>}
-                {!!item.skills?.length && <div className="timelineSkills">
-                  <button type="button" className="timelineSkillsButton"
-                    onClick={() => setOpenSkills(skillsOpen ? -1 : index)}
-                    aria-expanded={skillsOpen} aria-controls={skillsId}>
-                    <Gem size={18} aria-hidden="true" />
-                    <span>{item.skills.slice(0, 2).join(', ')}{item.skills.length > 2 && <> and <strong>+{item.skills.length - 2} skills</strong></>}</span>
-                    <ChevronDown size={16} className={skillsOpen ? 'rotate' : ''} aria-hidden="true" />
-                  </button>
-                  <ul id={skillsId} className="timelineSkillList" aria-label={`Skills at ${item.organization}`} hidden={!skillsOpen}>
-                    {item.skills.map((skill) => <li key={skill} className="chip">{skill}</li>)}
-                  </ul>
-                </div>}
+                {!!item.skills?.length && (
+                  <div className="timelineSkills">
+                    <ExpandableChipRow
+                      items={item.skills}
+                      previewCount={SKILL_PREVIEW_COUNT}
+                      expanded={skillsExpanded}
+                      onToggle={() => toggleTimelineSkills(skillKey)}
+                      moreAriaLabel={`Show all ${item.skills.length} skills at ${item.organization}`}
+                      lessAriaLabel={`Show fewer skills at ${item.organization}`}
+                    />
+                  </div>
+                )}
               </article>
             </ScrollReveal>
           );

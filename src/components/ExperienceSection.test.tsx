@@ -78,36 +78,35 @@ describe('ExperienceSection', () => {
   });
 
   it.each([
-    ['Code Crafter', 'Java, Spring Boot and +13 skills', ['Java', 'Spring Boot', 'Python', 'FastAPI', 'Machine Learning', 'LangChain']],
-    ['iplairani.com', 'Large Language Models (LLM), Generative AI and +13 skills', ['Retrieval-Augmented Generation (RAG)', 'Agentic AI', 'Ollama', 'MLOps', 'Fine Tuning']],
-    ['Globiz Technology', 'Java, Spring Boot and +13 skills', ['Spring Security', 'Hibernate', 'Spring Data JPA', 'JUnit', 'SQL']],
-    ['ITJOBXS', 'MongoDB, Express.js and +13 skills', ['MongoDB', 'Express.js', 'React', 'Node.js', 'JavaScript']],
-    ['Wayspire', 'Python, Machine Learning and +13 skills', ['NumPy', 'Pandas', 'Scikit-learn', 'Data Cleaning', 'Model Evaluation']],
-  ])('reveals all 15 relevant skills for %s without opening its description', (company, summary, requiredSkills) => {
+    ['Code Crafter', '+13', ['Java', 'Spring Boot', 'Python', 'FastAPI', 'Machine Learning', 'LangChain']],
+    ['iplairani.com', '+13', ['Retrieval-Augmented Generation (RAG)', 'Agentic AI', 'Ollama', 'MLOps', 'Fine Tuning']],
+    ['Globiz Technology', '+13', ['Spring Security', 'Hibernate', 'Spring Data JPA', 'JUnit', 'SQL']],
+    ['ITJOBXS', '+13', ['MongoDB', 'Express.js', 'React', 'Node.js', 'JavaScript']],
+    ['Wayspire', '+13', ['NumPy', 'Pandas', 'Scikit-learn', 'Data Cleaning', 'Model Evaluation']],
+  ])('reveals all 15 relevant skills for %s with Show less', (company, moreLabel, requiredSkills) => {
     const card = [...host.querySelectorAll('article')].find((item) => item.querySelector('b')?.textContent === company)!;
-    const toggle = card.querySelector<HTMLButtonElement>('.timelineSkillsButton');
-    expect(toggle, `Missing visible skills summary for ${company}`).not.toBeNull();
-    expect(toggle!.textContent).toBe(summary);
+    const toggle = card.querySelector<HTMLButtonElement>('.timelineSkills .chipButton');
+    expect(toggle, `Missing skills expand control for ${company}`).not.toBeNull();
+    expect(toggle!.textContent).toBe(moreLabel);
     expect(toggle!.closest('.timelineButton')).toBeNull();
     expect(toggle!.getAttribute('aria-expanded')).toBe('false');
-    const list = document.getElementById(toggle!.getAttribute('aria-controls') ?? '')!;
-    expect(list).not.toBeNull();
-    expect(list.hidden).toBe(true);
     act(() => toggle!.click());
+    expect(toggle!.textContent).toBe('Show less');
     expect(toggle!.getAttribute('aria-expanded')).toBe('true');
-    expect(list.hidden).toBe(false);
-    const skills = [...list.querySelectorAll('li')].map((item) => item.textContent);
+    const skills = [...card.querySelectorAll('.timelineSkills .chipRow .chip')]
+      .map((item) => item.textContent)
+      .filter((text) => text !== 'Show less');
     expect(skills).toHaveLength(15);
     expect(new Set(skills).size).toBe(15);
     expect(skills).toEqual(expect.arrayContaining(requiredSkills));
     expect(card.querySelector('.timelineButton')?.getAttribute('aria-expanded')).toBe('false');
     act(() => toggle!.click());
+    expect(toggle!.textContent).toBe(moreLabel);
     expect(toggle!.getAttribute('aria-expanded')).toBe('false');
-    expect(list.hidden).toBe(true);
   });
 
   it('keeps skills separate from descriptions and resets skills when switching to education', () => {
-    const toggles = [...host.querySelectorAll<HTMLButtonElement>('.timelineSkillsButton')];
+    const toggles = [...host.querySelectorAll<HTMLButtonElement>('.timelineSkills .chipButton')];
     expect(toggles).toHaveLength(5);
     act(() => toggles[0].click());
     act(() => host.querySelector<HTMLButtonElement>('.timelineButton')!.click());
@@ -117,9 +116,9 @@ describe('ExperienceSection', () => {
     expect(toggles[0].getAttribute('aria-expanded')).toBe('false');
     expect(toggles[1].getAttribute('aria-expanded')).toBe('true');
     act(() => tabs()[1].click());
-    expect(host.querySelectorAll('.timelineSkillsButton, .timelineSkillList')).toHaveLength(0);
+    expect(host.querySelectorAll('.timelineSkills .chipButton')).toHaveLength(0);
     act(() => tabs()[0].click());
-    expect(host.querySelectorAll('.timelineSkillsButton[aria-expanded="true"]')).toHaveLength(0);
+    expect(host.querySelectorAll('.timelineSkills .chipButton[aria-expanded="true"]')).toHaveLength(0);
   });
 
   it('shows the diploma between B.Tech and Higher Secondary with its certificate dates and grade', () => {
@@ -127,16 +126,16 @@ describe('ExperienceSection', () => {
     const cards = [...host.querySelectorAll<HTMLButtonElement>('.timelineButton')];
     expect(cards.map((card) => card.querySelector('strong')?.textContent)).toEqual([
       'B.Tech — Computer Science & Engineering',
-      'Advance One Year Diploma in Computer Application',
       'Higher Secondary',
+      'Advance One Year Diploma in Computer Application',
     ]);
-    const diploma = cards[1];
+    const diploma = cards[2];
     expect(diploma.querySelector('b')?.textContent).toBe('Progressive Institute of Management & Technology');
     expect(diploma.querySelector('small:last-child')?.textContent?.trim()).toBe('1 July 2021 – 30 July 2022');
     act(() => diploma.click());
     expect(diploma.getAttribute('aria-expanded')).toBe('true');
     expect(diploma.closest('article')?.querySelector('.timelineDetails')?.textContent).toContain('Grade: A.');
-    act(() => cards[2].click());
+    act(() => cards[1].click());
     expect(diploma.getAttribute('aria-expanded')).toBe('false');
     expect(host.querySelectorAll('.timelineDetails')).toHaveLength(1);
     expect(host.querySelector('.timelineDetails')?.textContent).toContain('75.8%');
