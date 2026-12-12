@@ -35,6 +35,12 @@ function validateProject(project, index) {
   if (!ACCENTS.has(project.accent)) errors.push(`Project ${index + 1} accent must be lime, cyan, or violet.`);
   if (project.github !== undefined && !isString(project.github)) errors.push(`Project ${index + 1} GitHub URL must be text.`);
   if (project.demo !== undefined && !isString(project.demo)) errors.push(`Project ${index + 1} demo URL must be text.`);
+  if (project.details !== undefined && !isStringArray(project.details)) errors.push(`Project ${index + 1} details must be a list of lines.`);
+  if (project.displayOrder !== undefined) {
+    if (!Number.isInteger(project.displayOrder) || project.displayOrder < 1) {
+      errors.push(`Project ${index + 1} carousel position must be a whole number of 1 or higher.`);
+    }
+  }
   return errors;
 }
 

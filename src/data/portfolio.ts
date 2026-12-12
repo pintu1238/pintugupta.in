@@ -6,6 +6,8 @@ export type Project = {
   description: string;
   /** When omitted, the UI splits `description` into bullets like the experience section. */
   details?: string[];
+  /** Carousel position on the site (1 = first). Lower numbers appear earlier. */
+  displayOrder?: number;
   achievement: string;
   stack: string[];
   github?: string;

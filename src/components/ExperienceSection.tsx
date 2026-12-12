@@ -1,9 +1,9 @@
 'use client';
 
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { BriefcaseBusiness, CalendarDays, ChevronDown, Gem, GraduationCap, MapPin } from 'lucide-react';
 import { usePortfolioContent } from '@/components/PortfolioProvider';
-import type { TimelineItem } from '@/data/portfolio';
+import { sortTimelineByPeriod } from '@/lib/portfolio';
 import SectionHeading from './SectionHeading';
 import ScrollReveal from './ScrollReveal';
 
@@ -17,7 +17,10 @@ export default function ExperienceSection() {
   const [tab, setTab] = useState<Tab>('experience');
   const [openItem, setOpenItem] = useState(-1);
   const [openSkills, setOpenSkills] = useState(-1);
-  const items = (tab === 'experience' ? portfolioContent.experience : portfolioContent.education) as TimelineItem[];
+  const items = useMemo(() => {
+    const source = tab === 'experience' ? portfolioContent.experience : portfolioContent.education;
+    return sortTimelineByPeriod(source);
+  }, [tab, portfolioContent.experience, portfolioContent.education]);
 
   function selectTab(next: Tab) {
     setTab(next);

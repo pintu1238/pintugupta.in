@@ -1,10 +1,10 @@
 'use client';
 
 import { ArrowUpRight, ChevronLeft, ChevronRight, CodeXml, CircleCheck, GitBranch as Github } from 'lucide-react';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { usePortfolioContent } from '@/components/PortfolioProvider';
 import type { Project } from '@/data/portfolio';
-import { projectDetailBullets } from '@/lib/portfolio';
+import { projectDetailBullets, sortProjectsByDisplayOrder } from '@/lib/portfolio';
 import SectionHeading from './SectionHeading';
 
 function subscribeResize(callback: () => void) {
@@ -16,7 +16,10 @@ const readColumns = () => window.matchMedia('(min-width: 1200px)').matches ? 3 :
 
 export default function ProjectsSection() {
   const portfolioContent = usePortfolioContent();
-  const projects: Project[] = portfolioContent.projects;
+  const projects = useMemo(
+    () => sortProjectsByDisplayOrder(portfolioContent.projects),
+    [portfolioContent.projects],
+  );
   const paddedProjects = [...projects.slice(-3), ...projects, ...projects.slice(0, 3)];
   const [position, setPosition] = useState(3);
   const [animate, setAnimate] = useState(true);

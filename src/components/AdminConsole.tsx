@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { portfolioContent as defaultPortfolioContent, type Achievement, type PortfolioContent, type Project, type TimelineItem } from '@/data/portfolio';
+import { moveProjectDisplayOrder, nextProjectDisplayOrder, projectSortEntries } from '@/lib/portfolio';
 
 type SectionKey = 'identity' | 'about' | 'experience' | 'education' | 'projects' | 'achievements' | 'tech';
 
@@ -30,7 +31,7 @@ function emptyTimelineItem(): TimelineItem {
   return { title: '', organization: '', period: '', details: [''], skills: [] };
 }
 
-function emptyProject(): Project {
+function emptyProject(displayOrder: number): Project {
   return {
     title: '',
     category: '',
@@ -38,6 +39,7 @@ function emptyProject(): Project {
     achievement: '',
     stack: [''],
     accent: 'lime',
+    displayOrder,
   };
 }
 
@@ -477,18 +479,25 @@ function TimelineFields({
 }
 
 function ProjectEditor({ items, onChange }: { items: Project[]; onChange: (items: Project[]) => void }) {
+  const sortedEntries = useMemo(() => projectSortEntries(items), [items]);
+
   return (
     <div className="adminStack">
-      {items.map((project, index) => (
-        <article key={`project-${index}`} className="adminBlock card">
+      <p className="adminLead">Set <strong>Carousel position</strong> (1 = first on the portfolio). Use the arrows or type any number you want.</p>
+      {sortedEntries.map((entry, carouselIndex) => (
+        <article key={`project-${entry.index}`} className="adminBlock card">
           <div className="adminBlockHead">
-            <h2>Project {index + 1}</h2>
-            <button type="button" className="adminDanger" onClick={() => onChange(items.filter((_, itemIndex) => itemIndex !== index))}>Remove</button>
+            <h2>Carousel #{carouselIndex + 1}{entry.project.title.trim() ? `: ${entry.project.title}` : ''}</h2>
+            <div className="adminHeaderActions">
+              <button type="button" className="button buttonGhost smallButton" disabled={carouselIndex === 0} onClick={() => onChange(moveProjectDisplayOrder(items, entry.index, 'up'))}>Move up</button>
+              <button type="button" className="button buttonGhost smallButton" disabled={carouselIndex === sortedEntries.length - 1} onClick={() => onChange(moveProjectDisplayOrder(items, entry.index, 'down'))}>Move down</button>
+              <button type="button" className="adminDanger" onClick={() => onChange(items.filter((_, itemIndex) => itemIndex !== entry.index))}>Remove</button>
+            </div>
           </div>
-          <ProjectFields project={project} index={index} items={items} onChange={onChange} />
+          <ProjectFields project={entry.project} index={entry.index} items={items} onChange={onChange} />
         </article>
       ))}
-      <button type="button" className="button buttonGhost smallButton" onClick={() => onChange([...items, emptyProject()])}>Add project</button>
+      <button type="button" className="button buttonGhost smallButton" onClick={() => onChange([...items, emptyProject(nextProjectDisplayOrder(items))])}>Add project</button>
     </div>
   );
 }
@@ -512,9 +521,23 @@ function ProjectFields({
 
   return (
     <div className="adminForm">
+      <label>
+        <span>Carousel position (1 = first)</span>
+        <input
+          type="number"
+          min={1}
+          step={1}
+          value={project.displayOrder ?? ''}
+          onChange={(event) => {
+            const raw = event.target.value.trim();
+            update({ displayOrder: raw === '' ? undefined : Math.max(1, Number.parseInt(raw, 10) || 1) });
+          }}
+        />
+      </label>
       <label><span>Title</span><input value={project.title} onChange={(event) => update({ title: event.target.value })} /></label>
       <label><span>Category</span><input value={project.category} onChange={(event) => update({ category: event.target.value })} /></label>
       <label><span>Description</span><textarea rows={4} value={project.description} onChange={(event) => update({ description: event.target.value })} /></label>
+      <label><span>Detail bullets (optional, one per line)</span><textarea rows={4} value={toLines(project.details ?? [])} onChange={(event) => update({ details: fromLines(event.target.value) })} /></label>
       <label><span>Key achievement</span><textarea rows={3} value={project.achievement} onChange={(event) => update({ achievement: event.target.value })} /></label>
       <label><span>Stack (one per line)</span><textarea rows={4} value={toLines(project.stack)} onChange={(event) => update({ stack: fromLines(event.target.value) })} /></label>
       <label><span>GitHub URL</span><input value={project.github ?? ''} onChange={(event) => update({ github: event.target.value })} /></label>
