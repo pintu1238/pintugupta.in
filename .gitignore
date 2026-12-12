@@ -8,3 +8,6 @@ coverage/
 !.env.local.example
 *.log
 server/portfolio-live.json
+
+.vercel
+.env*

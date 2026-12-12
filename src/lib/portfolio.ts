@@ -1,4 +1,14 @@
+import type { Project } from '@/data/portfolio';
+
 export type CarouselDirection = 'next' | 'previous';
+
+export function projectDetailBullets(project: Pick<Project, 'description' | 'details'>): string[] {
+  if (project.details?.length) return project.details;
+  return project.description
+    .split(/(?<=[.!?])\s+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
 
 export function getProjectPage<T>(items: T[], requestedPage: number, pageSize: number) {
   const safePageSize = Math.max(1, Math.floor(pageSize));

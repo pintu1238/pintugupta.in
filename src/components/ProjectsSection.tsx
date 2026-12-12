@@ -4,6 +4,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, CodeXml, CircleCheck, GitBranc
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { usePortfolioContent } from '@/components/PortfolioProvider';
 import type { Project } from '@/data/portfolio';
+import { projectDetailBullets } from '@/lib/portfolio';
 import SectionHeading from './SectionHeading';
 
 function subscribeResize(callback: () => void) {
@@ -90,7 +91,11 @@ export default function ProjectsSection() {
                     {project.github && <a className="projectStars" href={project.github} target="_blank" rel="noreferrer" aria-label={`${project.title} on GitHub`}><Github size={15} /></a>}
                   </div>
                   <div className="chipRow">{project.stack.slice(0, 4).map((item) => <span className="chip" key={item}>{item}</span>)}{project.stack.length > 4 && <span className="chip" title={project.stack.slice(4).join(', ')}>+{project.stack.length - 4}</span>}</div>
-                  <p>{project.description}</p>
+                  <ul className="projectDetails">
+                    {projectDetailBullets(project).map((detail) => (
+                      <li key={detail}>{detail}</li>
+                    ))}
+                  </ul>
                   <div className="achievementLine"><div><CircleCheck size={16} /><strong>Key Achievement</strong></div><span>{project.achievement}</span></div>
                   <div className="projectLinks">
                     {project.github && <a href={project.github} target="_blank" rel="noreferrer" aria-label={`${project.title} source code`}>Source Code <ArrowUpRight size={16} /></a>}

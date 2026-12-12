@@ -4,6 +4,8 @@ export type Project = {
   title: string;
   category: string;
   description: string;
+  /** When omitted, the UI splits `description` into bullets like the experience section. */
+  details?: string[];
   achievement: string;
   stack: string[];
   github?: string;

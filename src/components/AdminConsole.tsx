@@ -161,8 +161,7 @@ export default function AdminConsole() {
     setStatus('Logged out.');
   }
 
-  async function uploadIdentityFile(field: 'profileImage' | 'resume', file: File) {
-    if (!content) return;
+  async function uploadPortfolioFile(field: 'profileImage' | 'resume' | 'achievementImage' | 'achievementLink', file: File) {
     setBusy(true);
     setStatus('');
     setErrors([]);
@@ -179,19 +178,37 @@ export default function AdminConsole() {
       const data = await readJson(response);
       if (!response.ok || !data?.ok) {
         setStatus(data?.message || 'File upload failed.');
-        return;
+        return null;
       }
-      const pathValue = String(data.path);
-      setContent({
-        ...content,
-        identity: { ...content.identity, [field]: pathValue },
-      });
-      setStatus(field === 'profileImage' ? 'Profile image uploaded.' : 'Resume uploaded.');
+      return String(data.path);
     } catch {
       setStatus('File upload failed.');
+      return null;
     } finally {
       setBusy(false);
     }
+  }
+
+  async function uploadIdentityFile(field: 'profileImage' | 'resume', file: File) {
+    if (!content) return;
+    const pathValue = await uploadPortfolioFile(field, file);
+    if (!pathValue) return;
+    setContent({
+      ...content,
+      identity: { ...content.identity, [field]: pathValue },
+    });
+    setStatus(field === 'profileImage' ? 'Profile image uploaded.' : 'Resume uploaded.');
+  }
+
+  async function uploadAchievementFile(index: number, target: 'image' | 'href', file: File) {
+    if (!content) return;
+    const field = target === 'image' ? 'achievementImage' : 'achievementLink';
+    const pathValue = await uploadPortfolioFile(field, file);
+    if (!pathValue) return;
+    const achievements = [...content.achievements];
+    achievements[index] = { ...achievements[index], [target]: pathValue };
+    setContent({ ...content, achievements });
+    setStatus(target === 'image' ? `Achievement ${index + 1} image uploaded.` : `Achievement ${index + 1} file uploaded.`);
   }
 
   if (!authenticated) {
@@ -369,7 +386,9 @@ export default function AdminConsole() {
           {section === 'achievements' && (
             <AchievementEditor
               items={content.achievements}
+              busy={busy}
               onChange={(achievements) => setContent({ ...content, achievements })}
+              onUploadFile={(index, target, file) => void uploadAchievementFile(index, target, file)}
             />
           )}
 
@@ -511,7 +530,17 @@ function ProjectFields({
   );
 }
 
-function AchievementEditor({ items, onChange }: { items: Achievement[]; onChange: (items: Achievement[]) => void }) {
+function AchievementEditor({
+  items,
+  busy,
+  onChange,
+  onUploadFile,
+}: {
+  items: Achievement[];
+  busy: boolean;
+  onChange: (items: Achievement[]) => void;
+  onUploadFile: (index: number, target: 'image' | 'href', file: File) => void;
+}) {
   return (
     <div className="adminStack">
       {items.map((achievement, index) => (
@@ -520,7 +549,7 @@ function AchievementEditor({ items, onChange }: { items: Achievement[]; onChange
             <h2>Achievement {index + 1}</h2>
             <button type="button" className="adminDanger" onClick={() => onChange(items.filter((_, itemIndex) => itemIndex !== index))}>Remove</button>
           </div>
-          <AchievementFields achievement={achievement} index={index} items={items} onChange={onChange} />
+          <AchievementFields achievement={achievement} index={index} items={items} busy={busy} onChange={onChange} onUploadFile={onUploadFile} />
         </article>
       ))}
       <button type="button" className="button buttonGhost smallButton" onClick={() => onChange([...items, emptyAchievement()])}>Add achievement</button>
@@ -532,12 +561,16 @@ function AchievementFields({
   achievement,
   index,
   items,
+  busy,
   onChange,
+  onUploadFile,
 }: {
   achievement: Achievement;
   index: number;
   items: Achievement[];
+  busy: boolean;
   onChange: (items: Achievement[]) => void;
+  onUploadFile: (index: number, target: 'image' | 'href', file: File) => void;
 }) {
   const update = (patch: Partial<Achievement>) => {
     const next = [...items];
@@ -550,9 +583,43 @@ function AchievementFields({
       <label><span>Title</span><input value={achievement.title} onChange={(event) => update({ title: event.target.value })} /></label>
       <label><span>Result</span><input value={achievement.result} onChange={(event) => update({ result: event.target.value })} /></label>
       <label><span>Description</span><textarea rows={3} value={achievement.description} onChange={(event) => update({ description: event.target.value })} /></label>
-      <label><span>Image path</span><input value={achievement.image} onChange={(event) => update({ image: event.target.value })} /></label>
+      <div className="adminFileRow">
+        <label className="adminFilePicker">
+          <span>Gallery image</span>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={busy}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) onUploadFile(index, 'image', file);
+              event.currentTarget.value = '';
+            }}
+          />
+          <small>Choose JPG, PNG, or WEBP for the card preview.</small>
+        </label>
+        <label><span>Image path (or paste manually)</span><input value={achievement.image} onChange={(event) => update({ image: event.target.value })} /></label>
+        <p className="adminFilePath">{achievement.image ? <>Current: <code>{achievement.image}</code></> : 'No gallery image set yet.'}</p>
+      </div>
       <label><span>Image alt text</span><input value={achievement.imageAlt} onChange={(event) => update({ imageAlt: event.target.value })} /></label>
-      <label><span>Link / file path</span><input value={achievement.href} onChange={(event) => update({ href: event.target.value })} /></label>
+      <div className="adminFileRow">
+        <label className="adminFilePicker">
+          <span>Certificate / link file</span>
+          <input
+            type="file"
+            accept="application/pdf,image/jpeg,image/png,image/webp"
+            disabled={busy}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) onUploadFile(index, 'href', file);
+              event.currentTarget.value = '';
+            }}
+          />
+          <small>Choose a PDF or image to open when visitors click the card.</small>
+        </label>
+        <label><span>Link / file path (or paste manually)</span><input value={achievement.href} onChange={(event) => update({ href: event.target.value })} /></label>
+        <p className="adminFilePath">{achievement.href ? <>Current: <code>{achievement.href}</code></> : 'No link file set yet.'}</p>
+      </div>
       <label><span>Kind</span>
         <select value={achievement.kind} onChange={(event) => update({ kind: event.target.value as Achievement['kind'] })}>
           <option value="certificate">Certificate</option>

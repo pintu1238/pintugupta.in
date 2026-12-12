@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { portfolioContent } from '../data/portfolio';
-import { getNextIndex, getProjectPage } from './portfolio';
+import { getNextIndex, getProjectPage, projectDetailBullets } from './portfolio';
 
 describe('portfolio helpers', () => {
   it('returns a bounded project page with the correct page count', () => {
@@ -16,6 +16,20 @@ describe('portfolio helpers', () => {
       page: 3,
       pageCount: 3,
     });
+  });
+
+  it('splits project descriptions into experience-style bullets', () => {
+    expect(
+      projectDetailBullets({
+        description: 'First sentence. Second sentence with more detail.',
+      }),
+    ).toEqual(['First sentence.', 'Second sentence with more detail.']);
+    expect(
+      projectDetailBullets({
+        description: 'Only one sentence here.',
+        details: ['Custom bullet one.', 'Custom bullet two.'],
+      }),
+    ).toEqual(['Custom bullet one.', 'Custom bullet two.']);
   });
 
   it('wraps the carousel index in both directions', () => {
